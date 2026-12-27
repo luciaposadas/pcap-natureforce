@@ -7,6 +7,25 @@ Two critical alerts thrown by the SIEM, one pertaining to a suspicious executabl
 ## Incident overview
 The host DESKTOP-4VGYQX7, controlled by a user with the name "bdiaz", was found to be compromised after a multi-stage attack. After visiting two different malicious websites, malware was downloaded that made the machine connect to a remote C2 server. Both of the alerts featured on the exercise were true positives, although the first two malicious websites weren't caught by the SIEM.
 
+## Affected Host and Malware Identification
+In the following tables we will feature all the relevant information for identification for both the compromised windows host, and the malicious malware downloaded.
+
+### Compromised Windows Machine
+| Attribute | Value |
+| --- | --- |
+| IP Address           | 10.10.1.128            |
+| MAC Address | 00:22:fb:ec:7e:e7 |
+| Hostname | DESKTOP-4VGYQX7 |
+| User account | bdiaz |
+
+### Malicious executable
+| Attribute | Value |
+| --- | --- |
+| Filename         | runner_ilove.exe                 |
+| Source IP | 107[.]175[.]82[.]242 |
+| Source port | 9000 |
+| SHA-256 | b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061 |
+
 ## Findings
 ### DNS Query of First Malicious Website
 
@@ -37,7 +56,7 @@ At 15:28:59, the host made a DNS query to its domain controller in order to retr
 Again, because of the encryption, we are unable to determine the content of the packets being exchanged. However, we know that 1MB was transferred in total to the host, which would hypothetically be enough for malware to be transmitted. Additionally, reputation scanner websites label this domain as a ClickFix/curl stager URL, claiming that this kind of threat would use both of the resources /prw and /crv to trick the user into inputting a curl command on Windows CMD in order to download malware. Whether the user interacted as intended by the attacker is unknown without endpoint detection logs, however the next evidence (C2 RAT Traffic) is coherent with the reported pattern.
 
 ### Malware download
- At 15:30:36, connection is established between the user and the following malicious IP: 107[.]275[.]82[.]242. Inmediately after this, an HTTP request is made from the host to the server, requesting access to a file with the following name: runner_ilove[.]exe. At 15:30:38, the server responds by granting access to this file, essentially allowing the download of this resource. After this, normal traffic continues in HTTPS protocol, the content of which again, we cannot see as it is encrypted, before connection is finally terminated at 15:30:38.
+ At 15:30:36, connection is established between the user and the following malicious IP: 107[.]175[.]82[.]242. Inmediately after this, an HTTP request is made from the host to the server, requesting access to a file with the following name: runner_ilove[.]exe. At 15:30:38, the server responds by granting access to this file, essentially allowing the download of this resource. After this, normal traffic continues in HTTPS protocol, the content of which again, we cannot see as it is encrypted, before connection is finally terminated at 15:30:38.
 
 By scanning this file, we have found this file is malware. Although we cannot determine just with network capture whether the file was executed or not, the following evidence of C2 Traffic heavily points to the theory that this file was indeed executed, therefore compromising this host from this point forward. 
 
@@ -53,7 +72,7 @@ This behaviour clearly points to C2 Remote Access traffic, checking in with the 
 - First malicious website domain: sorrelapse[.]best
 - Second malicious website IP: 35[.]170[.]55[.]9
 - Second malicious website domain: holtandberyl[.]com
-- Malware host IP: 107[.]275[.]82[.]242
+- Malware host IP: 107[.]175[.]82[.]242
 - Malware full domain: hxxps://107.175.82.242/wilow/runner_ilove.exe
 - Malware hash value: b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
 - C2 RAT Server IP: 195[.]63[.]128[.]106
