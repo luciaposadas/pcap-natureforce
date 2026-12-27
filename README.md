@@ -30,40 +30,32 @@ The following tables summarise all the relevant identification details of the co
 
 ## Findings
 ### Communication with the first suspicious website
-The affected client (10.10.1.128) established a connection with sorrelapse[.]best, domain that resolves to the IP 44[.]203[.]10[.]190. During this communication, approximately 2MB of data was transferred to the client, although the exact content cannot be retrieved due to encryption. This connection is suspicious because external threat intelligence has associated this domain with SmartApeSG and payload delivery activity.
+The affected client (10.10.1.128) established a connection with sorrelapse[.]best, which resolves to the IP 44[.]203[.]10[.]190. During this communication, approximately 2MB of data was transferred to the client, although the exact content cannot be retrieved due to encryption. External threat intelligence associates this domain with SmartApeSG and payload delivery activity, making the connection suspicious.
 
-The initial TCP connection and the following exchange of packets can be seen in the following screenshot.
+The initial TCP connection and the subsequent packet exchange can be seen in the following screenshot.
 
 ![Connection and traffic with sorrelapse[.]best](screenshots/01_sorrelapse_traffic.png)
 
-**Wireshark filter used:** ip.addr == 44.203.10[.]190
-
 ### HTTP requests and traffic involving the second suspicious website
-The affected client made a connection with the domain holtandberyl[.]com, associated with the IP 35[.]170[.]55[.]9. After this, the client proceded to make two different HTTP requests with the method GET to two different resources: /prw and /crv. Both HTTP requests received a response with the error 301, indicating that the resource moved permanently, redirecting to use HTTPS protocol instead. Additionally, both of these URLs are labeled by external threat intelligence as malicious ClickFix/curl malware. Also the user agent is a curl command.
+The affected client made a connection with holtandberyl[.]com, associated with IP address 35[.]170[.]55[.]9. After this, the client proceded to send two HTTP GET requests for the resources /prw and /crv, both of which received an HTTP 301 (Moved Permanently) response redirecting the requests to their HTTPS equivalents. Both of these URLs have been identified by external threat intelligence as malicious ClickFix/curl stager URLs. Additionally, the requests included the User-Agent curl/8.21.0, indicating that they identified themselves as originating from a curl client, which supports this theory.
 
-The two GET Requests and their corresponding responses can be seen in the following screenshot.
+The two GET Requests and their corresponding responses are shown in the following screenshot.
 
 ![HTTP Requests with holtandberyl[.]com](screenshots/02_holtandberyl_http.png)
 
-**Wireshark filter used:** ip.addr == 35.170.55[.]9 and http
-
 ### Download of the malicious executable
-The affected client made a connection with the following malicious IP 107[.]175[.]82[.]242, without a previous DNS query. After this connection, a HTTP request is made requesting access to the file runner_ilove[.]exe. Access is granted, so the file is then downloaded into the host machine. The hash value of this file was calculated and cross-examined with external intelligence, coming to the conclusion that this file is malware.
+The affected client established a connection with the malicious IP address 107[.]175[.]82[.]242 over TCP port 9000. There was no preceding DNS query for this server in the observed capture. The client then sent an HTTP GET request for the file runner_ilove[.]exe, to which the server responded by delivering the executable. The file was extracted from the network capture and its SHA-256 value was calculated. This hash value was then checked against external threat intelligence, which identified the executable as malicious.
 
-The GET Request to the malicious executable as well as the response to that packet can be seen in the following screenshot.
+The HTTP GET request for the executable and the corresponding server response can be seen in the following screenshot.
 
 ![HTTP GET request of malware file](screenshots/03_malware_file.png)
 
-**Wireshark filter used:** ip.addr == 107.175.82[.]242 and http
-
 ### Suspected CNCmachineRMS RAT C2 communication
-The affected client established a connection with the following malicious IP 195[.]63[.]128[.]106. After this initial connection, traffic continues to be exchanged through encrypted packets. Reputation scanners have labeled this IP as malicious.
+The affected client established a connection with the malicious IP address 195[.]63[.]128[.]106 over TCP port 443. After this initial connection, bidirectional encrypted TLS was observed between the client and the server. External threat intelligence associates this IP address with CNCmachineRMS RAT command and control (C2) activity. This fact combined with the observed network communication supports the theory that the connection was related to C2 activity. However, due to the encryption of the traffic the exact contents of the communication cannot be inspected.
 
-The following screenshot shows the first TCP establishment of connection as well as following encrypted data exchange.
+The following screenshot shows the initial TCP connection establishment as well as subsequent encrypted traffic.
 
 ![C2 RAT Communication](screenshots/04_c2rat_traffic.png)
-
-**Wireshark filter used:** ip.addr == 195.63.128[.]106
 
 ## Technical Timeline
 ### First malicious website interaction
