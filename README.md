@@ -1,14 +1,16 @@
-# Incident Report
-In the following file we will feature a full incident report corresponding to the PCAP Traffic Analysis Exercise Natureforce published on malware-traffic-analysis.net on the 1st of october 2026.
+# PCAP Traffic Analysis Incident Report
+This report documents the investigation carried out as part of the Natureforce PCAP Traffic Analysis Exercise published on malware-traffic-analysis.net on October 1 2026. The main objective is to analyze the network traffic captured in the .pcap file and investigate the security alerts associated with the incident. We will also identify the affected Windows client and determine the nature of the malicious activity.
 
 ## Executive summary
-Two critical alerts thrown by the SIEM, one pertaining to a suspicious executable file download and the second one related to suspected Command & Control traffic, prompted a network investigation to analyze whether the alerts were true positives or not. The investigation uncovered the connection and data exchange between the host and two different malicious websites, the download of malware on the host machine, and the eventual compromise of the host machine and remote Command & Control traffic with a malicious outside server. 
+Two SIEM alerts promted a network investigation: one concerning the download of a suspicious executable file from an unusual TCP port, and the second one related to suspected Command and Control (C2) traffic.
+
+The investigation identified communication between the affected host and two malicious websites which were not covered by the original alerts, followed by the download of a malicious executable and later communication of the host machine with a remote C2 server. The evidence found supports the conclusion that both of the SIEM alerts were true positives and that the Windows client was compromised.
 
 ## Incident overview
-The host DESKTOP-4VGYQX7, controlled by a user with the name "bdiaz", was found to be compromised after a multi-stage attack. After visiting two different malicious websites, malware was downloaded that made the machine connect to a remote C2 server. Both of the alerts featured on the exercise were true positives, although the first two malicious websites weren't caught by the SIEM.
+The investigation identified DESKTOP-4VGYQX7 (10.10.1.128), associated with the user account with the name "bdiaz", as the compromised Windows machine. The captured network traffic shows communication with two suspicious websites, sorrelapse[.]best and holtandberyl[.]com, followed by a connection to 107.175.82[.]242:9000, from which the file runner_ilove.exe was downloaded. Additionally, later traffic between the host and 195.63.128[.]106:443 was identified as suspected CNCmachineRMS RAT Command and Control (C2) activity. 
 
 ## Affected Host and Malware Identification
-In the following tables we will feature all the relevant information for identification for both the compromised windows host, and the malicious malware downloaded.
+The following tables summarise all the relevant identification details of the compromised Windows client and the malicious executable downloaded during the incident.
 
 ### Compromised Windows Machine
 | Attribute | Value |
