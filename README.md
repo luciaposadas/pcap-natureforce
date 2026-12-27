@@ -29,22 +29,41 @@ The following tables summarise all the relevant identification details of the co
 | SHA-256 | b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061 |
 
 ## Findings
-### DNS Query of First Malicious Website
+### Communication with the first suspicious website
+The affected client (10.10.1.128) established a connection with sorrelapse[.]best, domain that resolves to the IP 44[.]203[.]10[.]190. During this communication, approximately 2MB of data was transferred to the client, although the exact content cannot be retrieved due to encryption. This connection is suspicious because external threat intelligence has associated this domain with SmartApeSG and payload delivery activity.
 
-### Connection with First Malicious Website and Traffic
+The initial TCP connection and the following exchange of packets can be seen in the following screenshot.
 
-### DNS Query of Second Malicious Website
+![Connection and traffic with sorrelapse[.]best](screenshots/01_sorrelapse_traffic.png)
 
-### HTTP Requests of resources from Second Malicious Website
+**Wireshark filter used:** ip.addr == 44.203.10[.]190
 
-### Traffic and connection with Second Malicious Website
+### HTTP requests and traffic involving the second suspicious website
+The affected client made a connection with the domain holtandberyl[.]com, associated with the IP 35[.]170[.]55[.]9. After this, the client proceded to make two different HTTP requests with the method GET to two different resources: /prw and /crv. Both HTTP requests received a response with the error 301, indicating that the resource moved permanently, redirecting to use HTTPS protocol instead. Additionally, both of these URLs are labeled by external threat intelligence as malicious ClickFix/curl malware. Also the user agent is a curl command.
 
-### Connection with malware hosting website
+The two GET Requests and their corresponding responses can be seen in the following screenshot.
 
-### Request for accesing malware file and response
+![HTTP Requests with holtandberyl[.]com](screenshots/02_holtandberyl_http.png)
 
-### Connection with C2 Server
-### 
+**Wireshark filter used:** ip.addr == 35.170.55[.]9 and http
+
+### Download of the malicious executable
+The affected client made a connection with the following malicious IP 107[.]175[.]82[.]242, without a previous DNS query. After this connection, a HTTP request is made requesting access to the file runner_ilove[.]exe. Access is granted, so the file is then downloaded into the host machine. The hash value of this file was calculated and cross-examined with external intelligence, coming to the conclusion that this file is malware.
+
+The GET Request to the malicious executable as well as the response to that packet can be seen in the following screenshot.
+
+![HTTP GET request of malware file](screenshots/03_malware_file.png)
+
+**Wireshark filter used:** ip.addr == 107.175.82[.]242 and http
+
+### Suspected CNCmachineRMS RAT C2 communication
+The affected client established a connection with the following malicious IP 195[.]63[.]128[.]106. After this initial connection, traffic continues to be exchanged through encrypted packets. Reputation scanners have labeled this IP as malicious.
+
+The following screenshot shows the first TCP establishment of connection as well as following encrypted data exchange.
+
+![C2 RAT Communication](screenshots/04_c2rat_traffic.png)
+
+**Wireshark filter used:** ip.addr == 195.63.128[.]106
 
 ## Technical Timeline
 ### First malicious website interaction
@@ -75,11 +94,11 @@ This behaviour clearly points to C2 Remote Access traffic, checking in with the 
 - Second malicious website IP: 35[.]170[.]55[.]9
 - Second malicious website domain: holtandberyl[.]com
 - Malware host IP: 107[.]175[.]82[.]242
-- Malware full domain: hxxps://107.175.82.242/wilow/runner_ilove.exe
+- Malware full domain: hxxps://107[.]175[.]82[.]242/wilow/runner_ilove.exe
 - Malware hash value: b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
 - C2 RAT Server IP: 195[.]63[.]128[.]106
-- C2 RAT Server domain: hosted-by-vdsina.com
+- C2 RAT Server domain: hosted-by-vdsina[.]com
 
 ## Root cause and recommendations
 
-## Appendices
+## Conclusion
