@@ -71,6 +71,11 @@ At 15:30:36 (packet 23088), the client established a connection with 107[.]175[.
 At 15:30:44 (packet 24963), the client established a connection with 195[.]63[.]128[.]106 over TCP port 443. Following the initial connection, bidirectional encrypted TLS traffic was exchanged between the client and the server. This communication continued until the end of the captured traffic.
 
 ## Nature of the attack
+The observed network activity suggests a multi-stage malware infection targeting the Windows client. The incident involved communication with two suspicious websites, followed by the download of a malicious executable (runner_ilove.exe) from an external server. The following communication with an IP address associated with CNCmachineRMS RAT indicates that the executable may have been executed and that the compromised host may have established communication with a remote command-and-control server.
+
+External threat intelligence provides some additional context for the activity. The first website, sorrelapse[.]best, is associated with SmartApeSG and payload delivery, while the URLs accessed on holtandberyl[.]com are identified as ClickFix/curl stager URLs. This suggests that the initial website interactions may have been part of the malware delivery process. However, just with the PCAP alone we cannot establish how the user reached these websites, whether the user interacted with the ClickFix instructions, or whether the downloaded executable was directly responsible for the subsequent C2 communication.
+
+Overall, the available evidence supports the conclusion that the Windows client was compromised and involved in suspected CNCmachineRMS RAT activity. Further endpoint investigation would be required to confirm the exact execution chain and determine the actions performed on the affected machine.
 
 ## Indicators of Compromise (IoCs)
 - First malicious website IP: 44[.]203[.]10[.]190
@@ -84,5 +89,25 @@ At 15:30:44 (packet 24963), the client established a connection with 195[.]63[.]
 - C2 RAT Server domain: hosted-by-vdsina[.]com
 
 ## Root cause and recommendations
+### Root cause
+The investigation identified a likely multi-stage malware infection involving communication with two suspicious websites, the download of a malicious executable and subsequent communication with suspected CNCmachineRMS RAT command-and-control infrastructure. External threat intelligence associates the second website with ClickFix/curl stager activity, suggesting that the user may have been tricked into executing a command that initiated the malware download. However, the available network evidence does not establish whether this interaction took place or how the initial communication with the websites was initiated.
+
+The download of runner_ilove.exe and the later C2 communication provide evidence of a likely compromise. However, without endpoint logs or forensic evidence the exact execution chain cannot be confirmed.
+
+### Recommendations
+Based on the findings of this investigation, the following defensive measures are recommended:
+
+#### Inmediate actions
+- **Isolate and investigate the affected host:** Disconnect the compromised machine from the network while preserving relevant forensic evidence. Perform an initial endpoint investigation to identify any additional activity not visible in the PCAP.
+- **Block identified indicators of compromise:** Add the identified malicious domains and IP addresses to network security controls such as firewalls or DNS filtering.
+
+#### Short-term actions
+- **Improve endpoint monitoring:** Make sure that endpoint detection and response solutions are active and configured to monitor suspicious process execution, command-line activity and unexpected executable downloads.
+- **Strengthen user awareness:** Provide guidance on ClickFix-style attacks and other social engineering techniques that attempt to trick users into copying and executing commands on their machines.
+
+#### Long-term actions
+- **Implement application control policies:** Restrict the execution of untrusted applications and monitor the use of command-line utilities such as PowerShell and curl, especially when being used by unexpected processes or in unusual contexts.
+- **Review and improve security monitoring:** Review SIEM detection rules to identify suspicious connections to known malicious servers, unusual outbound traffic and malicious file downloads. Incorporate threat intelligence to improve detection.
 
 ## Conclusion
+The investigation identified the affected Windows client, the malicious executable downloaded during the incident and the later communication with the suspected CNCmachineRMS RAT Command & Control server. Both initial SIEM alerts were investigated, and additional suspicious activity involving two malicious websites was found. Although the PCAP provided sufficient evidence to identify the main stages of the incident, the lack of endpoint-level information prevented the confirmation of the exact initial infection vector and the actions performed by the malware on the affected machine.
